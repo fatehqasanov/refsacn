@@ -12,7 +12,8 @@ data class Reference(
     val note: String = "",
     val colorHex: String = "#1A2B3C",
     val rating: Int = 3,
-    val status: String = "active",
+    val status: String = "pending", // "pending", "confirmed", "rejected"
+    val rejectReason: String? = null,
     @ServerTimestamp val createdAt: Timestamp? = null,
     @ServerTimestamp val updatedAt: Timestamp? = null
 )
@@ -23,5 +24,5 @@ data class ReferenceInput(
     val note: String = "",
     val colorHex: String = "#1A2B3C",
     val rating: Int = 3,
-    val status: String = "active"
+    val status: String = "pending"
 )

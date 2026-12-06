@@ -2,7 +2,6 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Helper functions
     function isSignedIn() {
       return request.auth != null;
     }
@@ -13,7 +12,7 @@ service cloud.firestore {
 
     function isValidReference(data) {
       return data.keys().hasAll(['ownerId', 'projectId', 'projectName', 'note', 'colorHex', 'rating', 'status', 'createdAt', 'updatedAt'])
-        && data.keys().hasOnly(['ownerId', 'projectId', 'projectName', 'note', 'colorHex', 'rating', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'projectId', 'projectName', 'note', 'colorHex', 'rating', 'status', 'rejectReason', 'createdAt', 'updatedAt'])
         && data.ownerId is string
         && data.projectId is string
         && data.projectName is string
@@ -24,21 +23,30 @@ service cloud.firestore {
         && data.rating is int
         && data.rating >= 1
         && data.rating <= 5
-        && data.status in ['active', 'archived'];
+        && data.status in ['pending', 'confirmed', 'rejected'];
     }
 
     // Main collection: references
     match /references/{id} {
       allow read, delete: if isOwner(resource.data);
 
+      // Scenario 9: Client create MUST have status 'pending'
       allow create: if isSignedIn()
         && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.status == 'pending'
         && isValidReference(request.resource.data)
         && request.resource.data.createdAt == request.time;
 
+      // Scenario 10 & 11: Client update cannot directly set confirmed/rejected or change key fields without resetting to pending
       allow update: if isOwner(resource.data)
         && request.resource.data.ownerId == resource.data.ownerId
         && request.resource.data.createdAt == resource.data.createdAt
+        && (
+          // Case A: App edits fields -> status MUST be 'pending'
+          (request.resource.data.status == 'pending') ||
+          // Case B: Server logic updates status to confirmed/rejected
+          (request.auth.token.admin == true)
+        )
         && isValidReference(request.resource.data)
         && request.resource.data.updatedAt == request.time;
     }

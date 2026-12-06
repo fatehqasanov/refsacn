@@ -55,7 +55,6 @@ class FirebaseReferenceRepository : ReferenceRepository {
     override suspend fun getProjects(): Result<List<Project>> = runCatching {
         val snapshot = db.collection("projects").get().await()
         if (snapshot.isEmpty) {
-            // Seed reference collection data if empty
             listOf(
                 Project("proj_1", "Cyberpunk Alley Level", "Unreal Engine 5"),
                 Project("proj_2", "Overgrown Ruin Environment", "Unity"),
@@ -75,7 +74,8 @@ class FirebaseReferenceRepository : ReferenceRepository {
             "note" to input.note,
             "colorHex" to input.colorHex,
             "rating" to input.rating,
-            "status" to input.status,
+            "status" to "pending",
+            "rejectReason" to null,
             "createdAt" to FieldValue.serverTimestamp(),
             "updatedAt" to FieldValue.serverTimestamp()
         )
@@ -90,7 +90,7 @@ class FirebaseReferenceRepository : ReferenceRepository {
             "note" to input.note,
             "colorHex" to input.colorHex,
             "rating" to input.rating,
-            "status" to input.status,
+            "status" to "pending",
             "updatedAt" to FieldValue.serverTimestamp()
         )
         db.collection("references").document(id).update(data).await()
