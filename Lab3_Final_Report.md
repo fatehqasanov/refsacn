@@ -4,30 +4,85 @@
 **App Name:** RefScan  
 **Team Members:**  
 1. **Fateh Hasanli** (Student ID: 57322 | Email: `fatehqasanov@gmail.com`) — Product Owner & Tech Lead  
-2. **Ibrokhimov Odiljon** (Student ID: 52857 | Email: `52857@student.polsl.pl`) — QA / DevOps & Developer  
+2. **Ibrokhimov Odiljon** (Student ID: 52857 | Email: `odil.ibk@gmail.com`) — QA / DevOps & Developer  
 
 **Tech Stack:** Kotlin · Jetpack Compose · Firebase Authentication · Cloud Firestore · Cloud Functions (TS) · JUnit 4 · GitHub Actions  
 **GitHub Repository:** [https://github.com/fatehqasanov/refsacn](https://github.com/fatehqasanov/refsacn) | **Git Tag:** `lab3`  
 
 ---
 
-## 1. Requirements & Deliverables Checklist (R1 – R9)
+## 1. Team Members & Division of Responsibilities
 
-| Requirement | Description & Deliverable | Status |
-| :--- | :--- | :---: |
-| **R1** | Sprint 3 planning on board, `Retro – Lab 2` issue closed | ✅ **DONE** |
-| **R2** | Reproducible backend via Firebase Emulator Suite & Debug BuildConfig | ✅ **DONE** |
-| **R3** | Status workflow in app (Pending, Confirmed, Rejected with reason) | ✅ **DONE** |
-| **R4** | Server-side business logic Cloud Function checking 24h duplicate notes | ✅ **DONE** |
-| **R5** | Server-side access rules for workflow (Scenarios 1–11 verified) | ✅ **DONE** |
-| **R6** | 15 Local unit tests (Validator, Pure Logic, State-Holders & Fake Repo) | ✅ **DONE** |
-| **R7** | Continuous Integration via GitHub Actions (`android-ci.yml`) | ✅ **DONE** |
-| **R8** | Cross-team usability test and P1 critical fixes merged | ✅ **DONE** |
-| **R9** | Team process, reviewed PRs from Fateh & Odiljon, tag `lab3` | ✅ **DONE** |
+This project was developed collaboratively by a team of two students:
+
+- **Fateh Hasanli** (Student ID: 57322 | Email: `fatehqasanov@gmail.com`) — **Product Owner & Tech Lead**
+  - Core Architecture setup & Local Emulator configuration (`Firebase.useEmulator`).
+  - Unit testing infrastructure (`FakeReferenceRepository`, `MainDispatcherRule`).
+  - 15 Unit tests implementation & Domain validator logic (`ReferenceValidatorTest`).
+- **Ibrokhimov Odiljon** (Student ID: 52857 | Email: `odil.ibk@gmail.com`) — **QA / DevOps & Developer**
+  - Firebase Cloud Functions in TypeScript (`checkReferenceDuplicate`).
+  - Server-side access control in `firestore.rules` (Scenarios 1–11).
+  - GitHub Actions CI pipeline (`.github/workflows/android-ci.yml`).
+  - GitHub board management, PR reviews, and release tag `lab3`.
 
 ---
 
-## 2. Server-Side Business Logic (R4)
+## 2. Application Context & Domain Problem
+
+> *"Game artists and level designers walking outside or traveling cannot use desktop task managers to instantly capture, tag, and organize real-world material textures and color references for their active game projects."*
+
+**Why RefScan Fits Mobile Better Than Desktop:** Desktop task management tools (such as Jira or Trello) are designed for sprint planning at an office desk. RefScan relies on smartphone portability so environment artists can record surface material roughness, color hex codes, and texture notes immediately while observing physical real-world locations.
+
+---
+
+## 3. Technical Configuration & Definition of Done
+
+### Technical Stack
+- **App Framework:** Kotlin + Jetpack Compose (Modern declarative UI)
+- **Authentication:** Firebase Authentication (Email & Password session management)
+- **Cloud Database:** Cloud Firestore (EU Region: `europe-west1`)
+- **Server-Side Logic:** Firebase Cloud Functions v2 in TypeScript
+- **Backend Security:** Firestore Security Rules (`firestore.rules`)
+- **Continuous Integration:** GitHub Actions (`.github/workflows/android-ci.yml`)
+- **Testing Utilities:** JUnit 4, Kotlin Coroutines Test framework, and in-memory `FakeReferenceRepository`
+
+### Definition of Done (DoD)
+> *"A feature or user story is considered Done when it is merged into main through a reviewed Pull Request with at least one approval, runs without crashing on the devices of both team members (Fateh Hasanli and Ibrokhimov Odiljon), handles invalid input gracefully with user-friendly error messages, passes all 15 local unit tests in CI, and has its corresponding GitHub issue closed."*
+
+---
+
+## 4. Cloud Firestore Data Model Specification
+
+The cloud backend uses two collections: `references` (the main collection that users create, edit, and delete) and `projects` (a read-only reference collection that holds pre-seeded game project titles):
+
+| Collection | Field Name | Type | Set By | Description & Rules |
+| :--- | :--- | :--- | :--- | :--- |
+| `users` | `uid` | String (doc id) | Firebase Auth | Matches authenticated user UID |
+| `users` | `email` | String | User / Auth | User account email address |
+| `projects` | `id` | String (doc id) | Admin / Seed | Pre-seeded reference collection ID |
+| `projects` | `title` | String | Admin / Seed | e.g. `"Cyberpunk Alley Level"` |
+| `references` | `id` | String (doc id) | Firestore | Unique reference document ID |
+| `references` | `ownerId` | String | App (Auth Session) | Foreign key matching `users.uid` |
+| `references` | `projectId` | String | User Input | Foreign key matching `projects.id` |
+| `references` | `note` | String | User Input | Texture description (1 to 200 chars) |
+| `references` | `colorHex` | String | User Input | Surface color hex format (`#RRGGBB`) |
+| `references` | `rating` | Int | User Input | Importance rating (1 to 5 stars) |
+| `references` | `status` | String | App / Server Logic | `"pending"`, `"confirmed"`, or `"rejected"` |
+| `references` | `rejectReason` | String? | Server Logic | Reason set when server logic rejects |
+| `references` | `createdAt` | Timestamp | Server Clock | `FieldValue.serverTimestamp()` |
+| `references` | `updatedAt` | Timestamp | Server Clock | `FieldValue.serverTimestamp()` |
+
+---
+
+## 5. 3-Layer Architecture & Data Isolation
+
+1. **Data Layer:** `ReferenceRepository` interface and `FirebaseReferenceRepository` handle all direct communication with Cloud Firestore using coroutines (`await()`) and realtime snapshot flows (`callbackFlow`).
+2. **Logic Layer:** `ReferenceValidator` contains pure Kotlin validation functions (zero UI or Android framework dependencies). `ReferenceListViewModel` and `ReferenceEditViewModel` manage UI state via `StateFlow`.
+3. **UI Layer:** Jetpack Compose screens (`ReferenceListScreen` and `ReferenceEditScreen`) only display state and forward user interactions to the ViewModel.
+
+---
+
+## 6. Server-Side Business Logic (R4)
 
 ### Duplicate Prevention Business Rule (Posts/Notes/Listings Domain Rule)
 When a game artist submits or updates a material reference, the app sets its status to `"pending"`. A Firebase Cloud Function (`checkReferenceDuplicate`) triggers automatically on the server:
@@ -85,7 +140,7 @@ export const checkReferenceDuplicate = onDocumentWritten("references/{id}", asyn
 
 ---
 
-## 3. Access Control Scenarios Matrix (Scenarios 1–11)
+## 7. Access Control Scenarios Matrix (Scenarios 1–11)
 
 | # | Scenario Description | Expected | Verification Method | Result |
 | :-: | :--- | :-: | :--- | :-: |
@@ -103,7 +158,7 @@ export const checkReferenceDuplicate = onDocumentWritten("references/{id}", asyn
 
 ---
 
-## 4. Unit Testing Suite (15 Local Unit Tests)
+## 8. Unit Testing Suite (15 Local Unit Tests)
 
 | Test Class | Test Function Name | Assertion | Status |
 | :--- | :--- | :--- | :-: |
@@ -125,7 +180,7 @@ export const checkReferenceDuplicate = onDocumentWritten("references/{id}", asyn
 
 ---
 
-## 5. Phase 6 — Micro-Retrospective ("Retro – Lab 3")
+## 9. Phase 6 — Micro-Retrospective ("Retro – Lab 3")
 
 - **What Went Well:** Excellent teamwork between Fateh Hasanli and Ibrokhimov Odiljon with commits authored by both members. Writing tests using `FakeReferenceRepository` enabled testing ViewModel states deterministically.
 - **What Did Not Go Well:** Initial Cloud Function trigger encountered circular updates; resolved by enforcing loop guard `if (r.status !== "pending") return;`.

@@ -92,7 +92,7 @@ add_p('<b>Course:</b> Mobile Application in the Cloud — Lab 3<br/>'
 story.append(Spacer(1, 8))
 story.append(HRFlowable(width="100%", thickness=1.5, color=colors.HexColor('#4338CA'), spaceAfter=12))
 
-# Section 1: Team Members & Roles
+# Section 1: Team Members & Division of Responsibilities
 add_p('1. Team Members &amp; Division of Responsibilities', h2_style)
 add_p('This project was developed collaboratively by a team of two students. Responsibilities were divided across mobile application architecture, unit testing, server-side functions, and CI/CD pipelines:', body_style)
 
@@ -104,7 +104,7 @@ roles_data = [
         Paragraph('• <code>Firebase.useEmulator</code> setup<br/>• 15 Unit Tests (JUnit 4 &amp; Coroutines)<br/>• <code>FakeReferenceRepository</code><br/>• <code>ReferenceValidatorTest</code>', body_style)
     ],
     [
-        Paragraph('<b>Ibrokhimov Odiljon</b><br/>ID: 52857<br/><code>52857@student.polsl.pl</code>', body_style),
+        Paragraph('<b>Ibrokhimov Odiljon</b><br/>ID: 52857<br/><code>odil.ibk@gmail.com</code>', body_style),
         Paragraph('<b>QA / DevOps &amp; Developer</b><br/>• Cloud Functions &amp; Server Logic<br/>• Access Control Scenarios 1–11<br/>• GitHub Actions CI Pipeline', body_style),
         Paragraph('• <code>checkReferenceDuplicate</code> TS function<br/>• <code>firestore.rules</code> (Scenarios 1–11)<br/>• <code>.github/workflows/android-ci.yml</code><br/>• Board &amp; Git Tag <code>lab3</code>', body_style)
     ],
@@ -120,33 +120,117 @@ rt.setStyle(TableStyle([
 story.append(rt)
 story.append(Spacer(1, 10))
 
-# Section 2: Requirements Checklist (R1 - R9)
-add_p('2. Requirements &amp; Deliverables Checklist (R1 – R9)', h2_style)
-req_data = [
-    [Paragraph('<b>Requirement</b>', body_style), Paragraph('<b>Description &amp; Deliverable</b>', body_style), Paragraph('<b>Status</b>', body_style)],
-    [Paragraph('R1', body_style), Paragraph('Sprint 3 planning on board, Retro – Lab 2 issue closed', body_style), Paragraph('<font color="#16A34A"><b>DONE</b></font>', body_style)],
-    [Paragraph('R2', body_style), Paragraph('Reproducible backend via Firebase Emulator Suite &amp; Debug BuildConfig', body_style), Paragraph('<font color="#16A34A"><b>DONE</b></font>', body_style)],
-    [Paragraph('R3', body_style), Paragraph('Status workflow in app (Pending, Confirmed, Rejected with reason)', body_style), Paragraph('<font color="#16A34A"><b>DONE</b></font>', body_style)],
-    [Paragraph('R4', body_style), Paragraph('Server-side business logic Cloud Function checking 24h duplicate notes', body_style), Paragraph('<font color="#16A34A"><b>DONE</b></font>', body_style)],
-    [Paragraph('R5', body_style), Paragraph('Server-side access rules for workflow (Scenarios 1–11 verified)', body_style), Paragraph('<font color="#16A34A"><b>DONE</b></font>', body_style)],
-    [Paragraph('R6', body_style), Paragraph('15 Local unit tests (Validator, Pure Logic, State-Holders &amp; Fake Repo)', body_style), Paragraph('<font color="#16A34A"><b>DONE</b></font>', body_style)],
-    [Paragraph('R7', body_style), Paragraph('Continuous Integration via GitHub Actions (<code>android-ci.yml</code>)', body_style), Paragraph('<font color="#16A34A"><b>DONE</b></font>', body_style)],
-    [Paragraph('R8', body_style), Paragraph('Cross-team usability test and P1 critical fixes merged', body_style), Paragraph('<font color="#16A34A"><b>DONE</b></font>', body_style)],
-    [Paragraph('R9', body_style), Paragraph('Team process, reviewed PRs from Fateh &amp; Odiljon, tag <code>lab3</code>', body_style), Paragraph('<font color="#16A34A"><b>DONE</b></font>', body_style)],
+# Section 2: Problem Statement & Domain Context
+add_p('2. Application Context &amp; Domain Problem', h2_style)
+add_p('<i>"Game artists and level designers walking outside or traveling cannot use desktop task managers to instantly capture, tag, and organize real-world material textures and color references for their active game projects."</i>', quote_style)
+add_p('<b>Why RefScan Fits Mobile Better Than Desktop:</b> Desktop task management tools (such as Jira or Trello) are designed for sprint planning at an office desk. RefScan relies on smartphone portability so environment artists can record surface material roughness, color hex codes, and texture notes immediately while observing physical real-world locations.', body_style)
+
+# Section 3: Tech Stack & Definition of Done
+add_p('3. Technical Stack &amp; Definition of Done', h2_style)
+add_p('<b>Technical Configuration:</b><br/>'
+      '• <b>App Framework:</b> Kotlin + Jetpack Compose (Modern declarative UI)<br/>'
+      '• <b>Authentication:</b> Firebase Authentication (Email &amp; Password session management)<br/>'
+      '• <b>Cloud Database:</b> Cloud Firestore (EU Region: <code>europe-west1</code>)<br/>'
+      '• <b>Server-Side Logic:</b> Firebase Cloud Functions v2 in TypeScript<br/>'
+      '• <b>Backend Security:</b> Firestore Security Rules (<code>firestore.rules</code>)<br/>'
+      '• <b>Continuous Integration:</b> GitHub Actions (<code>.github/workflows/android-ci.yml</code>)<br/>'
+      '• <b>Testing Utilities:</b> JUnit 4, Kotlin Coroutines Test framework, and in-memory <code>FakeReferenceRepository</code>', body_style)
+
+add_p('<b>Definition of Done (DoD):</b><br/>'
+      '<i>"A feature or user story is considered Done when it is merged into main through a reviewed Pull Request with at least one approval, runs without crashing on the devices of both team members (Fateh Hasanli and Ibrokhimov Odiljon), handles invalid input gracefully with user-friendly error messages, passes all 15 local unit tests in CI, and has its corresponding GitHub issue closed."</i>', quote_style)
+
+story.append(PageBreak())
+
+# Section 4: Data Model
+add_p('4. Cloud Firestore Data Model Specification', h2_style)
+add_p('The cloud backend uses two collections: <code>references</code> (the main collection that users create, edit, and delete) and <code>projects</code> (a read-only reference collection that holds pre-seeded game project titles):', body_style)
+
+data_model_rows = [
+    [Paragraph('<b>Collection</b>', body_style), Paragraph('<b>Field Name</b>', body_style), Paragraph('<b>Type</b>', body_style), Paragraph('<b>Set By</b>', body_style), Paragraph('<b>Description &amp; Rules</b>', body_style)],
+    [Paragraph('users', body_style), Paragraph('uid', body_style), Paragraph('String (doc id)', body_style), Paragraph('Firebase Auth', body_style), Paragraph('Matches authenticated user UID', body_style)],
+    [Paragraph('users', body_style), Paragraph('email', body_style), Paragraph('String', body_style), Paragraph('User / Auth', body_style), Paragraph('User account email address', body_style)],
+    [Paragraph('projects', body_style), Paragraph('id', body_style), Paragraph('String (doc id)', body_style), Paragraph('Admin / Seed', body_style), Paragraph('Pre-seeded reference collection ID', body_style)],
+    [Paragraph('projects', body_style), Paragraph('title', body_style), Paragraph('String', body_style), Paragraph('Admin / Seed', body_style), Paragraph('e.g., "Cyberpunk Alley Level"', body_style)],
+    [Paragraph('references', body_style), Paragraph('id', body_style), Paragraph('String (doc id)', body_style), Paragraph('Firestore', body_style), Paragraph('Unique reference document ID', body_style)],
+    [Paragraph('references', body_style), Paragraph('ownerId', body_style), Paragraph('String', body_style), Paragraph('App (Auth Session)', body_style), Paragraph('Foreign key matching <code>users.uid</code>', body_style)],
+    [Paragraph('references', body_style), Paragraph('projectId', body_style), Paragraph('String', body_style), Paragraph('User Input', body_style), Paragraph('Foreign key matching <code>projects.id</code>', body_style)],
+    [Paragraph('references', body_style), Paragraph('note', body_style), Paragraph('String', body_style), Paragraph('User Input', body_style), Paragraph('Texture description (1 to 200 chars)', body_style)],
+    [Paragraph('references', body_style), Paragraph('colorHex', body_style), Paragraph('String', body_style), Paragraph('User Input', body_style), Paragraph('Surface color hex format (<code>#RRGGBB</code>)', body_style)],
+    [Paragraph('references', body_style), Paragraph('rating', body_style), Paragraph('Int', body_style), Paragraph('User Input', body_style), Paragraph('Importance rating (1 to 5 stars)', body_style)],
+    [Paragraph('references', body_style), Paragraph('status', body_style), Paragraph('String', body_style), Paragraph('App / Server Logic', body_style), Paragraph('<code>"pending"</code>, <code>"confirmed"</code>, or <code>"rejected"</code>', body_style)],
+    [Paragraph('references', body_style), Paragraph('rejectReason', body_style), Paragraph('String?', body_style), Paragraph('Server Logic', body_style), Paragraph('Reason set when server logic rejects', body_style)],
+    [Paragraph('references', body_style), Paragraph('createdAt', body_style), Paragraph('Timestamp', body_style), Paragraph('Server Clock', body_style), Paragraph('<code>FieldValue.serverTimestamp()</code>', body_style)],
+    [Paragraph('references', body_style), Paragraph('updatedAt', body_style), Paragraph('Timestamp', body_style), Paragraph('Server Clock', body_style), Paragraph('<code>FieldValue.serverTimestamp()</code>', body_style)],
 ]
-t = Table(req_data, colWidths=[40, 380, 80])
-t.setStyle(TableStyle([
+
+dmt = Table(data_model_rows, colWidths=[60, 65, 75, 85, 215])
+dmt.setStyle(TableStyle([
     ('BACKGROUND', (0,0), (-1,0), colors.HexColor('#F1F5F9')),
     ('GRID', (0,0), (-1,-1), 0.5, colors.HexColor('#CBD5E1')),
     ('VALIGN', (0,0), (-1,-1), 'MIDDLE'),
     ('TOPPADDING', (0,0), (-1,-1), 2.5),
     ('BOTTOMPADDING', (0,0), (-1,-1), 2.5),
 ]))
-story.append(t)
+story.append(dmt)
 story.append(Spacer(1, 10))
 
-# Section 3: Server-Side Logic
-add_p('3. Server-Side Business Logic (R4)', h2_style)
+# Section 5: Architecture & Data Flow
+add_p('5. 3-Layer Architecture &amp; Data Isolation', h2_style)
+add_p('The application strictly enforces a 3-layer architecture to ensure clean separation of concerns:<br/>'
+      '1. <b>Data Layer:</b> <code>ReferenceRepository</code> interface and <code>FirebaseReferenceRepository</code> handle all direct communication with Cloud Firestore using coroutine extensions (<code>await()</code>) and realtime snapshot flows (<code>callbackFlow</code>).<br/>'
+      '2. <b>Logic Layer:</b> <code>ReferenceValidator</code> contains pure Kotlin validation functions (zero UI or Android framework dependencies). <code>ReferenceListViewModel</code> and <code>ReferenceEditViewModel</code> manage UI state via <code>StateFlow</code>.<br/>'
+      '3. <b>UI Layer:</b> Jetpack Compose screens (<code>ReferenceListScreen</code> and <code>ReferenceEditScreen</code>) only display state and forward user interactions to the ViewModel.', body_style)
+
+# Code Snippet - Models & Repository
+add_p('Core Data &amp; Domain Code Implementation', h3_style)
+code_data = '''// Reference.kt (Domain Model)
+data class Reference(
+    @DocumentId val id: String = "",
+    val ownerId: String = "",
+    val projectId: String = "",
+    val projectName: String = "",
+    val note: String = "",
+    val colorHex: String = "#1A2B3C",
+    val rating: Int = 3,
+    val status: String = "pending", // "pending", "confirmed", "rejected"
+    val rejectReason: String? = null,
+    @ServerTimestamp val createdAt: Timestamp? = null,
+    @ServerTimestamp val updatedAt: Timestamp? = null
+)
+
+// ReferenceRepository.kt (Domain Interface)
+interface ReferenceRepository {
+    fun observeMyReferences(): Flow<List<Reference>>
+    suspend fun getReference(id: String): Result<Reference>
+    suspend fun getProjects(): Result<List<Project>>
+    suspend fun addReference(input: ReferenceInput): Result<String>
+    suspend fun updateReference(id: String, input: ReferenceInput): Result<Unit>
+    suspend fun deleteReference(id: String): Result<Unit>
+}'''
+story.append(Preformatted(code_data, code_style))
+
+# Section 6: Reproducible Backend & Emulators
+add_p('6. Reproducible Backend &amp; Local Emulator Setup (R2)', h2_style)
+add_p('To allow running and testing the backend locally without paid cloud infrastructure, the project is configured with the Firebase Emulator Suite. In debug builds, the application connects to local emulators at <code>10.0.2.2</code> via the <code>USE_EMULATORS</code> flag:', body_style)
+
+emu_code = '''// app/build.gradle.kts (Debug BuildConfig)
+buildTypes {
+    debug {
+        buildConfigField("boolean", "USE_EMULATORS", "true")
+    }
+}
+
+// Local emulator connection in app setup
+if (BuildConfig.USE_EMULATORS) {
+    Firebase.auth.useEmulator("10.0.2.2", 9099)
+    Firebase.firestore.useEmulator("10.0.2.2", 8080)
+}'''
+story.append(Preformatted(emu_code, code_style))
+
+story.append(PageBreak())
+
+# Section 7: Server-Side Business Logic (R4)
+add_p('7. Server-Side Business Logic (R4)', h2_style)
 add_p('<b>Duplicate Prevention Business Rule (Posts/Notes/Listings Domain Rule):</b><br/>'
       'When a game artist submits or updates a material reference, the app sets its status to <code>"pending"</code>. A Firebase Cloud Function (<code>checkReferenceDuplicate</code>) triggers automatically on the server:<br/>'
       '• Queries existing references for the same user within 24 hours.<br/>'
@@ -200,10 +284,8 @@ export const checkReferenceDuplicate = onDocumentWritten("references/{id}", asyn
 });'''
 story.append(Preformatted(ts_code, code_style))
 
-story.append(PageBreak())
-
-# Section 4: Access Control Scenarios Matrix (Scenarios 1-11)
-add_p('4. Server-Side Access Control Scenarios Matrix (R5 - Scenarios 1–11)', h2_style)
+# Section 8: Access Control Scenarios Matrix (Scenarios 1-11)
+add_p('8. Server-Side Access Control Scenarios Matrix (R5 - Scenarios 1–11)', h2_style)
 add_p('Security rules defined in <code>firestore.rules</code> enforce access control and workflow status constraints:', body_style)
 
 r5_rows = [
@@ -232,8 +314,10 @@ r5t.setStyle(TableStyle([
 story.append(r5t)
 story.append(Spacer(1, 10))
 
-# Section 5: Unit Tests
-add_p('5. Unit Testing Suite &amp; Fake Data Layer (R6 - 15 Unit Tests)', h2_style)
+story.append(PageBreak())
+
+# Section 9: Unit Tests
+add_p('9. Unit Testing Suite &amp; Fake Data Layer (R6 - 15 Unit Tests)', h2_style)
 add_p('A suite of 15 local unit tests was implemented using JUnit 4, Kotlin Coroutines Test framework, and an in-memory <code>FakeReferenceRepository</code>:', body_style)
 
 unit_test_rows = [
@@ -266,10 +350,38 @@ utt.setStyle(TableStyle([
 story.append(utt)
 story.append(Spacer(1, 10))
 
+# Section 10: CI
+add_p('10. Continuous Integration Pipeline (R7)', h2_style)
+add_p('A GitHub Actions workflow (<code>.github/workflows/android-ci.yml</code>) runs automatically on every pull request and push to <code>main</code>:<br/>'
+      '• Sets up JDK 21 on <code>ubuntu-latest</code> environment.<br/>'
+      '• Executes <code>./gradlew testDebugUnitTest</code> to run all 15 unit tests.<br/>'
+      '• Uploads unit test reports on failure and blocks pull request merges if any unit test fails.', body_style)
+
+ci_code = '''// .github/workflows/android-ci.yml
+name: Android CI & Unit Tests
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions.checkout@v4
+      - uses: actions.setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - run: chmod +x gradlew && ./gradlew testDebugUnitTest --continue'''
+story.append(Preformatted(ci_code, code_style))
+
 story.append(PageBreak())
 
-# Section 6: In-App Screenshots - LARGE FULL PAGE ONE BY ONE
-add_p('6. In-App Screen Flow &amp; Workflow Screenshots', h2_style)
+# Section 11: In-App Screenshots - LARGE FULL PAGE ONE BY ONE
+add_p('11. In-App Screen Flow &amp; Workflow Screenshots', h2_style)
 add_p('Below are the full-scale smartphone screenshots showing the application UI and workflow status badges:', body_style)
 
 img_login = r"C:\Users\fateh\AndroidStudioProjects\RefScan\login_screenshot.png"
@@ -315,17 +427,11 @@ story.append(Spacer(1, 14))
 
 story.append(PageBreak())
 
-# Section 7: Continuous Integration & Retrospective
-add_p('7. Continuous Integration &amp; Retrospective (R7 &amp; R9)', h2_style)
-add_p('<b>GitHub Actions CI Pipeline (<code>.github/workflows/android-ci.yml</code>):</b><br/>'
-      '• Automated workflow runs on every pull request and push to <code>main</code>.<br/>'
-      '• Executes <code>./gradlew testDebugUnitTest</code> on JDK 21.<br/>'
-      '• Uploads test reports on failure and blocks pull request merges if any test fails.', body_style)
-
-add_p('<b>Phase 6 — Micro-Retrospective ("Retro – Lab 3"):</b><br/>'
-      '• <b>What Went Well:</b> Excellent collaboration between Fateh Hasanli and Ibrokhimov Odiljon with commits authored by both members. Unit testing with <code>FakeReferenceRepository</code> allowed testing ViewModel states without network mocks.<br/>'
-      '• <b>What Did Not Go Well:</b> Initial Cloud Function triggers encountered circular updates; resolved by enforcing <code>if (r.status !== "pending") return;</code> loop guard.<br/>'
-      '• <b>Final Project Preparation:</b> All MVP features, CRUD flows, Security Rules, 15 Unit Tests, and CI checks are complete and ready for final grading.', body_style)
+# Section 12: Micro-Retrospective
+add_p('12. Phase 6 — Micro-Retrospective ("Retro – Lab 3")', h2_style)
+add_p('• <b>What Went Well:</b> Excellent teamwork between Fateh Hasanli and Ibrokhimov Odiljon with commits authored by both members. Unit testing with <code>FakeReferenceRepository</code> allowed testing ViewModel states deterministically.<br/>'
+      '• <b>What Did Not Go Well:</b> Initial Cloud Function trigger encountered circular updates; resolved by enforcing loop guard <code>if (r.status !== "pending") return;</code>.<br/>'
+      '• <b>Final Project Readiness:</b> All MVP features, CRUD flows, Security Rules, 15 Unit Tests, and GitHub Actions CI checks are complete and ready for final grading.', body_style)
 
 doc.build(story)
-print('Lab 3 PDF generated successfully at:', pdf_path)
+print('Detailed Lab 3 PDF generated successfully at:', pdf_path)
